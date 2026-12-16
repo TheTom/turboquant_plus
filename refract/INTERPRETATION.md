@@ -136,6 +136,13 @@ patterns. Some examples and what they imply:
     real-user deployments where prompts have typos or slight
     paraphrasing. Stress-test before shipping.
 
+  - **"Early decode collapse (Prefill-OK / Decode-Collapse)"** -> KLD@D is
+    intact (>= 80), yet candidate generation terminates much earlier than the
+    fp16 reference (`mean_cand_length < 0.35 * mean_ref_length`). This is a
+    classic decode-step KV cache bug (such as V-dequantization, position/RoPE
+    indexing, or premature EOS) that single-token prefill or corpus PPL checks
+    completely miss.
+
   - **"Catastrophic"** → every measured axis < 60. Treat as
     non-functional; revert to higher-bit config.
 

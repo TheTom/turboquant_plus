@@ -205,6 +205,8 @@ def text_report(
         kld_score=composite.kld_score,
         rniah_score=composite.rniah_score,
         plad_score=composite.plad_score,
+        mean_cand_length=gtm.mean_cand_length if composite.gtm_score is not None else None,
+        mean_ref_length=gtm.mean_ref_length if composite.gtm_score is not None else None,
     )
     if diagnosis:
         lines.append(_c("1", " Diagnosis"))
@@ -463,6 +465,8 @@ def json_report(
             kld_score=composite.kld_score,
             rniah_score=composite.rniah_score,
             plad_score=composite.plad_score,
+            mean_cand_length=gtm.mean_cand_length if composite.gtm_score is not None else None,
+            mean_ref_length=gtm.mean_ref_length if composite.gtm_score is not None else None,
         ),
         "composite_detail": composite_dict,
         "axes": axes_block,
