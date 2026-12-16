@@ -57,6 +57,8 @@ def interpret_pattern(
     kld_score: Optional[float],
     rniah_score: Optional[float] = None,
     plad_score: Optional[float] = None,
+    mean_cand_length: Optional[float] = None,
+    mean_ref_length: Optional[float] = None,
 ) -> list[str]:
     """v0.2.0: turn the per-axis band pattern into plain-English diagnosis.
 
@@ -85,6 +87,31 @@ def interpret_pattern(
     short_drift = low(gtm_score) or low(kld_score)
     long_drift = low(rniah_score)
     brittle = low(plad_score)
+    early_collapse = (
+        mean_cand_length is not None
+        and mean_ref_length is not None
+        and mean_ref_length >= 16.0
+        and mean_cand_length < 0.35 * mean_ref_length
+    )
+
+    if early_collapse:
+        if kld_score is not None and kld_score >= 80.0:
+            notes.append(
+                f"Early decode collapse (Prefill-OK / Decode-Collapse): "
+                f"first-token KLD is intact ({kld_score:.2f}), but candidate "
+                f"generation stops much earlier than the fp16 reference "
+                f"(mean {mean_cand_length:.1f} vs {mean_ref_length:.1f} tokens). "
+                "This typically indicates a decode-step KV cache bug (such as "
+                "V-dequantization, position/RoPE indexing, or premature EOS) "
+                "that single-token prefill/PPL checks miss."
+            )
+        else:
+            notes.append(
+                f"Early decode truncation: candidate generation stops much "
+                f"earlier than the fp16 reference (mean {mean_cand_length:.1f} "
+                f"vs {mean_ref_length:.1f} tokens). Audit decode-step state "
+                "updates and EOS logits."
+            )
 
     # Catastrophic case first: every measured axis below FAIL.
     measured = [s for s in (gtm_score, kld_score, rniah_score, plad_score)
@@ -97,10 +124,11 @@ def interpret_pattern(
         return notes
 
     if not (short_drift or long_drift or brittle):
-        notes.append(
-            "All axes intact. Quantization is faithful to the fp16 reference "
-            "across the surfaces tested."
-        )
+        if not early_collapse:
+            notes.append(
+                "All axes intact. Quantization is faithful to the fp16 reference "
+                "across the surfaces tested."
+            )
         return notes
 
     if short_drift and not long_drift and not brittle:

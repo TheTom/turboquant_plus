@@ -44,11 +44,11 @@ dependencies. Backends are extras you opt into.
 REFRACT itself (Python framework + report renderer + CLI) is
 platform-portable. The constraint is which **backend** runs on your OS:
 
-| OS | llamacpp | mlx | vllm | sglang |
-|---|---|---|---|---|
-| macOS (Apple Silicon) | ✅ primary dev target | ✅ production | n/a | n/a |
-| Linux (Ubuntu 24.04, x86_64, ROCm 7.2 MI300X) | ✅ verified | n/a (Apple Silicon only) | ✅ verified | ✅ verified (HTTP client; SGLang server runs separately) |
-| Windows | ⚠️ TBD (Python side portable; not run end-to-end yet) | n/a | ⚠️ TBD | ⚠️ TBD |
+| OS | llamacpp | mlx | vllm | sglang | openai-http |
+|---|---|---|---|---|---|
+| macOS (Apple Silicon) | ✅ primary dev target | ✅ production | n/a | n/a | ✅ stdlib HTTP client |
+| Linux (Ubuntu 24.04, x86_64, ROCm 7.2 MI300X) | ✅ verified | n/a (Apple Silicon only) | ✅ verified | ✅ verified (HTTP client; SGLang server runs separately) | ✅ stdlib HTTP client |
+| Windows | ⚠️ TBD (Python side portable; not run end-to-end yet) | n/a | ⚠️ TBD | ⚠️ TBD | ✅ stdlib HTTP client |
 
 vLLM and SGLang backends were both verified end-to-end on the AMD MI300X
 droplet on hybrid Qwen3.6-35B-A3B during the cross-engine bench documented
@@ -73,6 +73,17 @@ posts to it. KV dtype is fixed at SGLang server-launch time, so
 servers (`REFRACT_SGLANG_REF_URL` + `REFRACT_SGLANG_CAND_URL`) or a
 two-phase orchestrator that launches them sequentially. See
 `docs/papers/cross-engine-mi300x.md` §6 for a working orchestrator.
+
+The generic `openai-http` backend is a zero-dependency stdlib HTTP client
+that talks to any OpenAI-compatible server (`llama-server`, `mlx_lm.server`,
+`vllm serve`, LM Studio, Ollama, or custom servers) via
+`/v1/chat/completions` (`logprobs=true, top_logprobs=K`) and `/v1/models`.
+Point `REFRACT_OPENAI_REF_URL` and `REFRACT_OPENAI_CAND_URL` at two servers
+(for example fp16-KV vs quantized-KV) to run all four axes side-by-side.
+Env knobs: `REFRACT_OPENAI_URL`, `REFRACT_OPENAI_REF_URL`,
+`REFRACT_OPENAI_CAND_URL`, `REFRACT_OPENAI_REF_KV`,
+`REFRACT_OPENAI_API_KEY`, `REFRACT_OPENAI_MODEL`,
+`REFRACT_OPENAI_KLD_TOPK`, `REFRACT_OPENAI_DISABLE_THINKING`.
 
 Friend-tester input on Windows is welcome — open an issue with your
 `refract selftest` output.
@@ -236,6 +247,7 @@ refract/
     mlx.py                # MLX native Python backend (production)
     vllm.py               # vLLM backend (production; CUDA / ROCm)
     sglang.py             # SGLang HTTP backend (production)
+    openai_http.py        # Generic stdlib OpenAI-compatible HTTP backend
   prompts/v0.1.jsonl      # 30 CC0 prompts
   examples/               # 4 sample JSON reports + README
   tests/                  # 82 unit tests + 1 integration test

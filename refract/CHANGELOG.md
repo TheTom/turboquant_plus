@@ -5,6 +5,31 @@ matrix result that motivated or validated the change.
 
 ---
 
+## v0.3.3 - Generic OpenAI-compatible HTTP backend + Early Decode Collapse diagnostic (2026-12-16)
+
+### What changed
+
+- **New `openai-http` backend (`refract/backends/openai_http.py`):**
+  Zero-dependency Python stdlib HTTP client supporting any OpenAI-compatible
+  inference server (`llama-server`, `mlx_lm.server`, `vllm serve`, LM Studio,
+  Ollama, or custom servers) via `/v1/chat/completions` (`logprobs=true`,
+  `top_logprobs=K`) and `/v1/models`. Supports dual-server routing
+  (`REFRACT_OPENAI_REF_URL` + `REFRACT_OPENAI_CAND_URL`), optional Bearer
+  auth (`REFRACT_OPENAI_API_KEY`), and an `enable_thinking: false` toggle
+  (`REFRACT_OPENAI_DISABLE_THINKING`) so reasoning models do not burn
+  trajectory budgets inside thinking blocks.
+- **CLI `--backend` choices updated:** Added `sglang` and `openai-http` to
+  `refract score`, `refract selftest`, and `refract repeatability`.
+- **Early Decode Collapse (Prefill-OK / Decode-Collapse) diagnosis:**
+  `interpret_pattern()` in `refract/score.py` (surfaced in text, JSON, and
+  HTML reports) now explicitly flags cases where candidate generation stops
+  much earlier than the fp16 reference (`mean_cand_length < 0.35 *
+  mean_ref_length`, `mean_ref_length >= 16`) despite intact first-token KLD.
+  This catches decode-step KV cache bugs (V-dequantization, RoPE/position
+  indexing, premature EOS) that single-token prefill/PPL checks miss.
+
+---
+
 ## v0.3.2.3 — MLX KLD numerical stability + non-finite filtering (2026-05-03)
 
 ### What changed

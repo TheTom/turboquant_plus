@@ -196,7 +196,7 @@ python3 -m refract.cli selftest
 
 `--backend auto` infers from the path: `.gguf` → llamacpp; directory →
 mlx (or vllm if `REFRACT_BACKEND=vllm`). Override with
-`--backend llamacpp|mlx|vllm|sglang` or set `REFRACT_BACKEND` env var.
+`--backend llamacpp|mlx|vllm|sglang|openai-http` or set `REFRACT_BACKEND` env var.
 
 Verifies binaries, flags, env vars, and a tiny generation. If it bails,
 fix the reported issue before going further. Don't burn a long run
@@ -327,6 +327,7 @@ model under increasingly aggressive quants.
 | mlx      | shipping | MLX models (directory layout); Trajectory + R-NIAH + PLAD work; KLD has limitations on RotatingKVCache models |
 | vllm     | shipping | HF safetensors models on CUDA / ROCm; all four axes; in-process LLM (caches one at a time, evicts on KV-config change). Verified on MI300X (Qwen3.6-35B-A3B). |
 | sglang   | shipping | HF safetensors models served via a pre-launched SGLang server (HTTP). KV dtype is fixed at server launch — see `docs/papers/cross-engine-mi300x.md` §6 for a two-phase orchestrator that handles this. |
+| openai-http | shipping | Zero-dependency stdlib HTTP client for any OpenAI-compatible `/v1/chat/completions` server (`llama-server`, `mlx_lm.server`, `vllm serve`, LM Studio, Ollama, custom servers). Set `REFRACT_OPENAI_REF_URL` + `REFRACT_OPENAI_CAND_URL` for dual-server reference vs candidate runs. |
 
 Override default with `--backend mlx` (or `REFRACT_BACKEND=mlx`).
 

@@ -34,6 +34,8 @@ Status (v0.3.2):
               hybrid models; verified on AMD MI300X, ROCm 7.2)
   - sglang:   production (HTTP client; SGLang server runs separately,
               typically Docker; verified on AMD MI300X, ROCm 7.2)
+  - openai-http: production (zero-dependency stdlib HTTP client for any
+              OpenAI-compatible /v1/chat/completions server)
 """
 
 from __future__ import annotations
@@ -60,8 +62,11 @@ def get_backend(name: str) -> Backend:
     if name == "sglang":
         from .sglang import SGLangBackend
         return SGLangBackend()
+    if name in ("openai-http", "openai"):
+        from .openai_http import OpenAIHttpBackend
+        return OpenAIHttpBackend()
     raise ValueError(
-        f"Unknown backend {name!r}. Valid: 'llamacpp', 'mlx', 'vllm', 'sglang'."
+        f"Unknown backend {name!r}. Valid: 'llamacpp', 'mlx', 'vllm', 'sglang', 'openai-http'."
     )
 
 

@@ -238,7 +238,7 @@ def _add_score_parser(sub):
                         "llama-completion binary — no detokenize round-trip. "
                         "'gtm' (deprecated, v0.1.x) compares retokenized text "
                         "and has known unit-mismatch artifacts.")
-    p.add_argument("--backend", choices=["auto", "llamacpp", "mlx", "vllm"],
+    p.add_argument("--backend", choices=["auto", "llamacpp", "mlx", "vllm", "sglang", "openai-http"],
                    default="auto",
                    help="Inference backend. 'auto' (default) infers from "
                         "model path: .gguf → llamacpp; directory → mlx. "
@@ -622,7 +622,7 @@ def _add_selftest_parser(sub):
             "binary/import checks run (~1s)."
         ),
     )
-    p.add_argument("--backend", choices=["auto", "llamacpp", "mlx", "vllm"],
+    p.add_argument("--backend", choices=["auto", "llamacpp", "mlx", "vllm", "sglang", "openai-http"],
                    default="auto",
                    help="Backend to test. 'auto' picks llamacpp for .gguf "
                         "models and mlx for directories. Override via "
@@ -902,7 +902,7 @@ def _add_repeatability_parser(sub):
                    help="Include R-NIAH + PLAD in each repeat run.")
     p.add_argument("--rniah-haystack", type=Path, default=None)
     p.add_argument("--rniah-ctx-max", type=int, default=None)
-    p.add_argument("--backend", choices=["auto", "llamacpp", "mlx", "vllm"],
+    p.add_argument("--backend", choices=["auto", "llamacpp", "mlx", "vllm", "sglang", "openai-http"],
                    default="auto")
     p.add_argument("--out-dir", type=Path, default=None,
                    help="Directory for per-run JSON outputs. Default: tmp.")

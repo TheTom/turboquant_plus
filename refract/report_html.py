@@ -635,6 +635,7 @@ def _run_details(model_meta: dict, hw_meta: dict,
             "mlx": "MLX (Apple Silicon)",
             "vllm": "vLLM",
             "sglang": "SGLang",
+            "openai-http": "OpenAI-compatible HTTP",
         }.get(backend_name, backend_name)
         env_dl.append(_kv_pair("backend", backend_display))
     # Engine-specific version + commit fields (whichever the active backend
@@ -647,6 +648,9 @@ def _run_details(model_meta: dict, hw_meta: dict,
         ("mlx_version", "mlx version"),
         ("vllm_version", "vLLM version"),
         ("sglang_url", "SGLang URL"),
+        ("openai_url", "OpenAI HTTP URL"),
+        ("openai_ref_url", "Reference URL"),
+        ("openai_cand_url", "Candidate URL"),
         ("served_model_id", "served model"),
     ):
         if em.get(key):
@@ -1107,6 +1111,8 @@ def html_report(
         kld_score=composite.kld_score,
         rniah_score=composite.rniah_score,
         plad_score=composite.plad_score,
+        mean_cand_length=gtm.mean_cand_length if composite.gtm_score is not None else None,
+        mean_ref_length=gtm.mean_ref_length if composite.gtm_score is not None else None,
     )
     axis_a_key = "trajectory" if isinstance(gtm, TrajectoryResult) else "gtm"
     rid = _report_id()
